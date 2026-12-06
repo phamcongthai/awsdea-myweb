@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 (() => {
  window.QuestNotebookPen={mount({input,dialog,getEntry,save,flush}){
   const colors=['yellow','green','blue','pink'],names=['Vàng','Xanh lá','Xanh dương','Hồng'];let previous='',selected=null,richMode=false;
@@ -15,10 +15,10 @@
    const old=Array.isArray(getEntry().highlights)?getEntry().highlights:[];getEntry().highlights=old.flatMap(m=>{if(!colors.includes(m.color))return [];if(m.end<=p)return [m];if(m.start>=oldEnd)return [{...m,start:m.start+delta,end:m.end+delta}];const a=m.start<=p?m.start:p,b=m.end>=oldEnd?m.end+delta:newEnd;return b>a?[{...m,start:a,end:b}]:[];});previous=text;getEntry().highlightText=text;
   }
   input.addEventListener('input',()=>{shifted(input.value);selected=null;});
-  function insert(value){capture();const range=selected||{start:input.value.length,end:input.value.length},room=20000-input.value.length+range.end-range.start,text=value.slice(0,Math.max(0,room));input.value=input.value.slice(0,range.start)+text+input.value.slice(range.end);input.dispatchEvent(new Event('input',{bubbles:true}));render({start:range.start+text.length,end:range.start+text.length});}
+  function insert(value){capture();const range=selected||{start:input.value.length,end:input.value.length},room=50000-input.value.length+range.end-range.start,text=value.slice(0,Math.max(0,room));input.value=input.value.slice(0,range.start)+text+input.value.slice(range.end);input.dispatchEvent(new Event('input',{bubbles:true}));render({start:range.start+text.length,end:range.start+text.length});}
   editor.addEventListener('beforeinput',e=>{if(e.isComposing)return;if(e.inputType==='insertParagraph'||e.inputType==='insertLineBreak'){e.preventDefault();insert('\n');}});
   editor.addEventListener('paste',e=>{if([...e.clipboardData.items].some(i=>i.kind==='file'&&i.type.startsWith('image/')))return;e.preventDefault();insert(e.clipboardData.getData('text/plain'));});
-  editor.addEventListener('input',e=>{if(e.isComposing)return;capture();const point=selected||{start:editor.textContent.length,end:editor.textContent.length},value=editor.textContent.replace(/\r\n/g,'\n').slice(0,20000);input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));render({start:Math.min(point.start,value.length),end:Math.min(point.end,value.length)});});
+  editor.addEventListener('input',e=>{if(e.isComposing)return;capture();const point=selected||{start:editor.textContent.length,end:editor.textContent.length},value=editor.textContent.replace(/\r\n/g,'\n').slice(0,50000);input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));render({start:Math.min(point.start,value.length),end:Math.min(point.end,value.length)});});
   editor.addEventListener('compositionend',()=>editor.dispatchEvent(new Event('input',{bubbles:true})));
   editor.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer?.files.length){hint.textContent='Dùng nút Thêm ảnh để đính kèm ảnh.';return;}insert(e.dataTransfer?.getData('text/plain')||'');});
   function persist(){save();flush();}
